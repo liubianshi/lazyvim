@@ -113,6 +113,11 @@ function M.setup()
 
   local group = vim.api.nvim_create_augroup("LBS_IM_Switch", { clear = true })
 
+  -- 启动时关闭 fcitx 中文状态；英文状态下执行也是幂等的
+  if vim.fn.executable("fcitx5-remote") == 1 then
+    switch_to_en()
+  end
+
   -- 普通 buffer：监听 InsertLeave/InsertEnter
   vim.api.nvim_create_autocmd("InsertLeave", {
     group = group,
