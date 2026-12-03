@@ -52,8 +52,8 @@ return {
       -- visual 模式的 S 归 nvim-surround（给选区加环绕符），只禁 x 这一条；
       -- normal/operator 的 S 仍是 Flash Treesitter，本 spec 另有 st 提供同一功能。
       { "S",     mode = "x",               false },
-      { "ss",    mode = { "n", "x", "o" }, function() require("flash").jump() end,              desc = "Flash",                   },
-      { "r",     mode = "o",               function() require("flash").remote() end,            desc = "Remote Flash",            },
+      -- ss 与 r 交由 dirichy/flash-any.nvim 统一接管（支持拉丁变体与小鹤双拼）
+      { "r",     mode = "o",               false },
       { "R",     mode = { "o", "x" },      function() require("flash").treesitter_search() end, desc = "Flash Treesitter Search", },
       { "<c-s>", mode = { "c" },           function() require("flash").toggle() end,            desc = "Toggle Flash Search",     },
       { "st",    mode = { "n", "x", "o" }, function() require("flash").treesitter() end,        desc = "Flash Treesitter",        },
@@ -66,7 +66,7 @@ return {
             search = { mode = "search", max_length = 0, forward = true, wrap = false, multi_window = false },
             label = { before = true, after = false, style = "overlay" },
             pattern = "^\\s*\\zs[^\\s]\\?",
-            jump = { pos = "end" },
+            jump = { pos = "start" },
             highlight = { matches = false },
           })
         end,
@@ -84,7 +84,7 @@ return {
             highlight = { matches = false },
           })
         end,
-        desc = "Flash: Jump to a line forward",
+        desc = "Flash: Jump to a line backward",
       },
       {
         "<M-h>",
@@ -93,13 +93,12 @@ return {
           local punc = "，。“”「」、：,."
           require("flash").jump({
             search = { mode = "search", forward = false, wrap = false, multi_window = false, max_length = 0 },
-            autojump = true,
             label = { before = true, after = false, style = "overlay" },
             pattern = ("\\(^\\|%s\\|[%s]\\)\\s*\\zs[^%s]\\+"):format("^\\s", punc, punc),
             highlight = { matches = true },
           })
         end,
-        desc = "Jump to phrases at current line",
+        desc = "Flash: Jump to phrases backward",
       },
       {
         "<M-l>",
@@ -109,11 +108,10 @@ return {
           local punc = "，。“”「」、：,.;；"
           require("flash").jump({
             search = { mode = "search", forward = true, wrap = true, multi_window = false, max_length = 0 },
-            autojump = true,
             label = { before = true, after = false, style = "overlay" },
             pattern = ("\\%%%dl\\(^\\|%s\\|[%s]\\)\\s*\\zs[^%s]\\+"):format(pos[1], "^\\s", punc, punc),
             highlight = { matches = true },
-            action = function(match, state)
+            action = function(match)
               vim.api.nvim_win_call(match.win, function()
                 vim.api.nvim_win_set_cursor(match.win, match.pos)
                 -- 当前行超长时，跳转的同时断行
@@ -124,7 +122,7 @@ return {
                 if vim.fn.strdisplaywidth(current_line) <= 100 then
                   return
                 end
-                if vim.fn.strdisplaywidth(current_line:sub(0, match.pos[2])) > 60 then
+                if vim.fn.strdisplaywidth(current_line:sub(1, match.pos[2])) > 60 then
                   local keys = vim.api.nvim_replace_termcodes("i<CR><Esc>", true, false, true)
                   vim.api.nvim_feedkeys(keys, "n", false)
                 end
@@ -132,7 +130,7 @@ return {
             end,
           })
         end,
-        desc = "Jump to phrases at current line",
+        desc = "Flash: Jump to phrases on current line",
       },
     },
     opts = {
@@ -145,7 +143,19 @@ return {
         },
         search = { enabled = false },
       },
-      search = { multi_window = true, exclude = { "blink-cmp-menu" } },
+      search = {
+        multi_window = true,
+        exclude = {
+          "notify",
+          "cmp_menu",
+          "noice",
+          "flash_prompt",
+          "blink-cmp-menu",
+          function(win)
+            return not vim.api.nvim_win_get_config(win).focusable
+          end,
+        },
+      },
       jump = { autojump = true },
       label = { style = "inline", exclude = "iahl", uppercase = false },
       remote_op = { restore = false },
@@ -189,30 +199,33 @@ return {
       },
     },
   },
-  { -- rainzm/flash-zh.nvim --------------------------------------------- {{{3
-    "rainzm/flash-zh.nvim",
+  { -- dirichy/flash-any.nvim: Latin + Shuangpin jump ------------------- {{{3
+    "dirichy/flash-any.nvim",
+    branch = "main",
+    version = false,
     event = "VeryLazy",
-    keys = {
-      {
-        "sc",
-        mode = { "n", "x", "o" },
-        function()
-          require("flash-zh").jump({
-            chinese_only = false,
-          })
-        end,
-        desc = "Flash between Chinese",
-      },
+    dependencies = {
+      "folke/flash.nvim",
+      "dirichy/flash-any-pinyin.nvim",
     },
-    config = function()
-      require("flash-zh").setup({
-        char_map = {
-          append_comma = {
-            [" "] = "，。」「、,.={}",
-          },
-        },
-      })
-    end,
+    opts = {
+      sources = {
+        "latin",
+        { name = "pinyin", scheme = "flypy" },
+      },
+      char = true,
+    },
+    keys = {
+      -- stylua: ignore start
+      { "ss", mode = { "n", "x", "o" }, function() require("flash-any").jump() end,   desc = "Flash Any",        },
+      { "r",  mode = "o",               function() require("flash-any").remote() end, desc = "Remote Flash Any", },
+      -- 确保在 VeryLazy 前按下 f/F/t/T 也能按需加载并接管字符跳转
+      { "f",  mode = { "n", "x", "o" } },
+      { "F",  mode = { "n", "x", "o" } },
+      { "t",  mode = { "n", "x", "o" } },
+      { "T",  mode = { "n", "x", "o" } },
+      -- stylua: ignore end
+    },
   },
   { -- chrisgrieser/nvim-origami: Fold with relentless elegance --------- {{{3
     "chrisgrieser/nvim-origami",

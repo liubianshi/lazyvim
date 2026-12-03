@@ -214,7 +214,8 @@ opt.undofile = true
 opt.updatetime = 200
 opt.virtualedit = "block"
 opt.wildignore:append({
-  "*.o,*.obj,*.dylib,*.bin,*.dll,*.exe",
+  -- 不忽略 *.bin：flash-any.nvim 内部对缓存 .bin 路径调用 vim.fn.expand() 且未传 nosuf=true
+  "*.o,*.obj,*.dylib,*.dll,*.exe",
   "*/.git/*,*/.svn/*,*/__pycache__/*,*/build/**",
   "*.jpg,*.png,*.jpeg,*.bmp,*.gif,*.tiff,*.svg,*.ico",
   "*.pyc,*.pkl",
