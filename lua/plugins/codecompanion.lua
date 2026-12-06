@@ -164,6 +164,7 @@ return {
   -- stylua: ignore start
   keys = {
     { "<leader>al",      "<cmd>CodeCompanionActions<CR>",                      desc = "CodeCompanion: Actions",                mode = { "n", "v", "x" } },
+    { "<leader>an",      "<cmd>CodeCompanionChat<CR>",                         desc = "CodeCompanion: New Chat",               mode = { "n" } },
     { "<leader><space>", "<cmd>CodeCompanionChat Toggle<CR>",                  desc = "CodeCompanion: Chat Toggle",            mode = { "n", "v" } },
     { "<A-l>",           "<cmd>CodeCompanionChat Add<CR>",                     desc = "CodeCompanion: Chat Add Selection",     mode = { "v" } },
     { "<A-o>",           function() optimize_select() end,                     desc = "CodeCompanion: Optimize selected text", mode = { "n", "v" } },
@@ -390,6 +391,16 @@ return {
   },
   config = function(_, opts)
     if vim.g.how_chat == 1 then
+      -- bufferline 的自动显隐按 listed 总数计算，不经过 custom_filter；启动时空 buffer 不应计入。
+      local startup_buf = vim.api.nvim_get_current_buf()
+      if
+        vim.bo[startup_buf].buftype == ""
+        and vim.api.nvim_buf_get_name(startup_buf) == ""
+        and not vim.bo[startup_buf].modified
+      then
+        vim.bo[startup_buf].buflisted = false
+      end
+
       opts.opts = vim.tbl_extend("force", opts.opts or {}, { language = "简体中文" })
       local interaction = opts.interactions.chat
       interaction.adapter = "kimi_code"
@@ -422,8 +433,9 @@ return {
         fetch_webpage = { opts = { adapter = vim.fn.executable("markitdown") == 1 and "markitdown" or "jina" } },
       })
       local chat = opts.display.chat
+      chat.window.buflisted = true
       chat.window.layout = "buffer"
-      chat.window.opts.signcolumn = "no"
+      chat.window.opts.signcolumn = "yes:1"
       chat.input = { layout = "buffer" }
       chat.start_in_insert_mode = true
       chat.intro_message = ""

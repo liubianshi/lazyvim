@@ -1,5 +1,18 @@
 return {
   {
+    "akinsho/bufferline.nvim",
+    opts = function(_, opts)
+      if vim.g.how_chat ~= 1 then
+        return
+      end
+      -- how 是独立的 CodeCompanion 界面：隐藏启动时的空 buffer，只列出 Chat 会话。
+      opts.options.always_show_bufferline = false
+      opts.options.custom_filter = function(buf)
+        return vim.bo[buf].filetype == "codecompanion"
+      end
+    end,
+  },
+  {
     "nvim-lualine/lualine.nvim",
     cond = function() return vim.g.how_chat ~= 1 end,
     opts = {
