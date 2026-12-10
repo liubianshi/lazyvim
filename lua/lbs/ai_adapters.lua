@@ -29,12 +29,12 @@ local secret_cmd = "cmd:" .. home .. "/.private_info.sh "
 -- User configuration: Mapping intents (e.g., 'code', 'chat') to specific provider/model pairs
 -- stylua: ignore start
 M.use_models = {
-  background    = { name = "aihubmix_gemini", model = "gemini-3.1-flash-lite" },
-  code          = { name = "aihubmix_claude", model = "claude-sonnet-4-6" },
-  chat          = { name = "aihubmix_claude", model = "claude-sonnet-4-6" },
-  advanced_code = { name = "aihubmix_openai", model = "gpt-5.5-free" },
-  write         = { name = "aihubmix_gemini", model = "gemini-3.1-flash-lite" },
-  academic      = { name = "aihubmix_gemini", model = "gemini-4-argon" },
+  background    = { name = "deepseek", model = "gemini-3.1-flash-lite" },
+  code          = { name = "aihubmix_gemini", model = "gemini-4-hydrogen" },
+  chat          = { name = "aihubmix_gemini", model = "gemini-4-neon" },
+  advanced_code = { name = "aihubmix_gemini", model = "gemini-4-neon" },
+  write         = { name = "aihubmix_gemini", model = "gemini-4-hydrogen" },
+  academic      = { name = "aihubmix_gemini", model = "gemini-4-carbon" },
 }
 -- stylua: ignore end
 
@@ -107,7 +107,7 @@ M.adapter_definitions = {
             default = "deepseek-flash",
             choices = {
               ["deepseek-flash"] = {
-                formatted_name = "DeepSeek V4.1 Flash",
+                formatted_name = "deepseek-v4.1-flash-1017",
                 opts = { can_reason = true, can_use_tools = true },
               },
             },
@@ -127,14 +127,18 @@ M.adapter_definitions = {
         },
         schema = {
           model = {
-            default = "gemini-3.0-flash-exp",
+            default = "Gemini 4 Neon",
             choices = {
-              ["gemini-3-pro-preview"] = {
-                formatted_name = "Gemini 3 Pro",
+              ["gemini-4-neon"] = {
+                formatted_name = "Gemini 4 Neon",
                 opts = { can_reason = true, has_vision = true },
               },
-              ["gemini-3-flash-preview"] = {
-                formatted_name = "Gemini 3 Flash",
+              ["gemini-4-hydrogen"] = {
+                formatted_name = "Gemini 4 Hydrogen",
+                opts = { can_reason = true, has_vision = true },
+              },
+              ["gemini-4-carbon"] = {
+                formatted_name = "Gemini 3 Carbon",
                 opts = { can_reason = true, has_vision = true },
               },
             },
@@ -154,15 +158,7 @@ M.adapter_definitions = {
       opts = {
         env = { api_key = secret_cmd .. "xai" },
         schema = {
-          model = {
-            default = "grok-4-1-fast-reasoning",
-            choices = {
-              "grok-4-1-fast-non-reasoning",
-              "grok-4-1-fast-reasoning",
-              "grok-4",
-              "grok-code-fast-1",
-            },
-          },
+          model = { default = "grok-4.7", choices = { "grok-4.7" } },
         },
       },
     },
@@ -234,10 +230,10 @@ M.adapter_definitions = {
               end
               model = tostring(model or "")
               if
-                model:match("^claude%-%a+%-5") -- Claude 5 家族：sonnet-5 / opus-5 / haiku-5…
-                or model:match("^claude%-fable") -- fable 全系
-                or model == "claude-opus-4-7"
-                or model == "claude-opus-4-8"
+                  model:match("^claude%-%a+%-5") -- Claude 5 家族：sonnet-5 / opus-5 / haiku-5…
+                  or model:match("^claude%-fable") -- fable 全系
+                  or model == "claude-opus-4-7"
+                  or model == "claude-opus-4-8"
               then
                 return false
               end
