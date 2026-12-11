@@ -2,6 +2,9 @@
 
 local keymap = require("lbs.keymap").keymap
 
+-- 保留 0.13 原生 <C-L>：重绘并清除多光标；窗口右移用 <C-w>l / <leader>wl。
+vim.keymap.del("n", "<C-L>")
+
 -- Register ------------------------------------------------------------- {{{1
 -- Change text without yanking it into a register.
 keymap({ "c", '"_c', mode = { "n", "x" }, desc = "Change text without putting it into register" })
@@ -96,8 +99,8 @@ keymap({
 })
 keymap({
   "<leader><bs>",
-  "<Cmd>nohlsearch<Bar>diffupdate<Bar>normal! <C-L><CR>",
-  desc = "Redraw / Clear hlsearch / Diff Update"
+  [[<Cmd>nohlsearch|diffupdate|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)|normal! <C-L><CR>]],
+  desc = "Redraw / Clear hlsearch / Diff / Multicursors"
 })
 
 --- buffer --------------------------------------------------------------- {{{1
@@ -237,12 +240,7 @@ keymap({ "i", mode = { "x", "o" }, group = "Object: inner", icon = { icon = "
 keymap({ "a", mode = { "x", "o" }, group = "Object: outer", icon = { icon = "", hl = "WhichKeyIconOrange" } })
 
 -- Custom text objects
-keymap({ "iB", "<cmd>call text_obj#Buffer()<cr>", desc = "Object: Buffer", mode = { "x", "o" } })
 keymap({ "iu", "<cmd>call text_obj#URL()<cr>", desc = "Object: URL", mode = { "x", "o" } })
-keymap({ "il", "^o$h", desc = "Object: inner line", mode = "x" })
-keymap({ "il", "<cmd>normal vil<cr>", desc = "Object: inner line", mode = "o" })
-keymap({ "al", "^o$", desc = "Object: around line (with \\n)", mode = "x" })
-keymap({ "al", "<cmd>normal val<cr>", desc = "Object: around line (with \\n)", mode = "o" })
 keymap({ "ic", "<cmd>call text_obj#MdCodeBlock('i')<cr>", desc = "Object: inner Markdown code block", mode = { "o", "x" } })
 keymap({ "ac", "<cmd>call text_obj#MdCodeBlock('a')<cr>", desc = "Object: around Markdown code block", mode = { "o", "x" } })
 
