@@ -422,58 +422,6 @@ return {
       })
     end,
   },
-  { -- mg979/vim-visual-multi ------------------------------------------- {{{3
-    "mg979/vim-visual-multi",
-    init = function()
-      vim.g.VM_leader = "\\"
-
-      local has_nvim_hlslens, hlslens = pcall(require, "hlslens")
-      if not has_nvim_hlslens then
-        return
-      end
-      local overrideLens = function(render, posList, nearest, idx, relIdx)
-        local _ = relIdx
-        local lnum, col = unpack(posList[idx])
-
-        local text, chunks
-        if nearest then
-          text = ("[%d/%d]"):format(idx, #posList)
-          chunks = { { " ", "Ignore" }, { text, "VM_Extend" } }
-        else
-          text = ("[%d]"):format(idx)
-          chunks = { { " ", "Ignore" }, { text, "HlSearchLens" } }
-        end
-        render.setVirt(0, lnum - 1, col - 1, chunks, nearest)
-      end
-      local lensBak
-      local config = require("hlslens.config")
-      local gid = vim.api.nvim_create_augroup("VMlens", {})
-      vim.api.nvim_create_autocmd("User", {
-        pattern = { "visual_multi_start", "visual_multi_exit" },
-        group = gid,
-        callback = function(ev)
-          if ev.match == "visual_multi_start" then
-            lensBak = config.override_lens
-            config.override_lens = overrideLens
-          else
-            config.override_lens = lensBak
-          end
-          hlslens.start()
-        end,
-      })
-    end,
-    branch = "master",
-    keys = {
-      {
-        "<C-n>",
-        desc = "Find Word",
-        mode = { "n", "v", "x" },
-      },
-      { "<A-j>", "<Plug>(VM-Add-Cursor-Down)", desc = "Add Cursors Down" },
-      { "<A-k>", "<Plug>(VM-Add-Cursor-Up)", desc = "Add Cursors Up" },
-    },
-    config = true,
-  },
   { -- monaqa/dial.nvim ------------------------------------------------- {{{3
     "monaqa/dial.nvim",
     opts = function(_, opts)
