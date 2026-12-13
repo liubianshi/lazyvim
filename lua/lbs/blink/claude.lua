@@ -1,6 +1,6 @@
 -- blink.cmp source for Claude Code prompt buffers (/tmp/claude-<uid>/claude-prompt-<hash>.md)
 -- 提供两类补全：`@` 文件引用（fd 异步枚举项目文件）与行首 `/` 命令（内置命令 + commands + skills）。
--- 依赖 project.nvim 对 /tmp/* 的排除：cwd 保持为 claude 继承来的项目根。
+-- 依赖 lbs.project 对 /tmp/* 的排除：cwd 保持为 claude 继承来的项目根。
 
 local CompletionItemKind = vim.lsp.protocol.CompletionItemKind
 
