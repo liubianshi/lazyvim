@@ -207,6 +207,18 @@ return {
           },
           opts = { skip = true },
         },
+        {
+          filter = {
+            event = "lsp",
+            kind = "message",
+            error = false,
+            warning = false,
+            cond = function(message)
+              return message.opts and message.opts.title == "LSP Message (rime_ls)"
+            end,
+          },
+          view = "mini",
+        },
       },
     },
   },
@@ -300,7 +312,7 @@ return {
       notification = {
         filter = vim.log.levels.INFO,
         window = {
-          align = "top",
+          align = "bottom",
           x_padding = 2,
         },
       },
