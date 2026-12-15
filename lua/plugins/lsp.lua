@@ -32,6 +32,16 @@ return {
           single_file_support = true,
         },
         r_language_server = {
+          -- 跳过 ~/.Rprofile，避免其中的交互期配置、字体/包检查或缺失软链导致
+          -- 非交互 R 进程启动即退出（仍会读取 ~/.Renviron 里的 R_LIBS_USER）。
+          -- 同时显式保留原本放在 profile_options.R 里的 languageserver 选项。
+          cmd = {
+            "R",
+            "--no-init-file",
+            "--no-echo",
+            "-e",
+            "options(languageserver.server_capabilities = list(completionProvider = FALSE, completionItemResolve = FALSE, definitionProvider = TRUE), languageserver.diagnostics = TRUE); languageserver::run()",
+          },
           -- nvim-lspconfig 自带的 r_language_server 把 `root_dir` 定义成函数
           -- (`.git` 否则 homedir),它会覆盖 `root_markers`,导致下面的标记失效;
           -- 更糟的是该函数若未被框架解析就会原样落进 `client.root_dir`,
